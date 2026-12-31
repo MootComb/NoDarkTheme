@@ -12,13 +12,21 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        flatDir {
-            dirs 'libs'
-        }
     }
 }
 
+def appVersionName = '1.0'
+def appId = 'com.MootComb.NoDarkTheme'
+def sdkVersion = 37
+def minSdkVersion = 24
+
 apply plugin: 'com.android.application'
+
+def appVersionCode = {
+    def parts = appVersionName.tokenize('.').collect { it.toInteger() }
+    while (parts.size() < 3) parts << 0
+    return parts[0] * 10000 + parts[1] * 100 + parts[2]
+}()
 
 def keystorePropertiesFile = rootProject.file("keystore.properties")
 def keystoreProperties = new Properties()
@@ -27,15 +35,15 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace 'com.MootComb.NoDarkTheme'
-    compileSdk 37
+    namespace appId
+    compileSdk sdkVersion
 
     defaultConfig {
-        applicationId 'com.MootComb.NoDarkTheme'
-        minSdk 24
-        targetSdk 37
-        versionCode 1
-        versionName '1.0'
+        applicationId appId
+        minSdk minSdkVersion
+        targetSdk sdkVersion
+        versionCode appVersionCode
+        versionName appVersionName
     }
 
     signingConfigs {
@@ -46,6 +54,13 @@ android {
                 keyAlias keystoreProperties['keyAlias']
                 keyPassword keystoreProperties['keyPassword']
             }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
         }
     }
 }
