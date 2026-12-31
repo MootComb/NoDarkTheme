@@ -49,7 +49,15 @@ jobs:
         fi
         echo "version=$VERSION" >> $GITHUB_OUTPUT
         echo "tag=$VERSION" >> $GITHUB_OUTPUT
-        echo "Version: $VERSION"
+
+        TS="${{ github.event.head_commit.timestamp }}"
+        if [ -z "$TS" ] || [ "$TS" = "null" ]; then
+          DATE=$(TZ=Europe/Moscow date +'%d.%m.%Y')
+        else
+          DATE=$(TZ=Europe/Moscow date -d "$TS" +'%d.%m.%Y')
+        fi
+        echo "date=$DATE" >> $GITHUB_OUTPUT
+        echo "Version: $VERSION, Date: $DATE"
 
     - name: Build Release APK
       run: gradle assembleRelease
@@ -64,7 +72,7 @@ jobs:
           ${{ github.event.head_commit.message || 'Manual release' }}
 
           ### Build info:
-          - **Date:** ${{ github.event.head_commit.timestamp }}
+          - **Date:** ${{ steps.version.outputs.date }}
           - **Commit:** ${{ github.sha }}
           - **Build #:** ${{ github.run_number }}
         files: build/outputs/apk/release/*.apk
